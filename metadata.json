@@ -1,0 +1,6 @@
+{
+  "name": "КіноНаВечір",
+  "description": "Зручний інтерактивний тест і каталог для підбору фільмів, серіалів, мультфільмів, аніме та дорам — підходить як для одного користувача, так і для перегляду удвох.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
