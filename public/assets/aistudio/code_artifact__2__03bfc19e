@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Зручний інтерактивний тест і каталог для підбору фільмів, серіалів, мультфільмів, аніме та дорам — підходить як для одного користувача, так і для перегляду удвох." />
+  <meta property="og:title" content="КіноНаВечір · Фільми, серіали, мультфільми, аніме та дорами" />
+  <meta property="og:description" content="Інтерактивний підбір кіно на вечір: тест за настроєм, кімната пари, рулетка та прямі посилання на перегляд." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kino-na-vechir.netlify.app/" />
+  <meta name="theme-color" content="#0b0d14" />
+  <title>🎬 КіноНаВечір · Фільми, серіали, мультфільми, аніме та дорами</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0d14;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #141824;
+      border: 1px solid #262f47;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .soft-panel {
+      background: #1b2132;
+      border: 1px solid #262f47;
+    }
+    .opt-card {
+      background: #1b2132;
+      border: 1px solid #262f47;
+      transition: all 0.16s ease;
+    }
+    .opt-card:hover {
+      background: #22293e;
+      border-color: #415075;
+    }
+    .opt-card.selected {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: #f43f5e;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12 antialiased">
+  <div class="max-w-4xl mx-auto px-4 pt-4">
+    <!-- Шапка додатку -->
+    <header class="glass-card rounded-3xl p-5 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-2xl shadow-lg shadow-rose-500/30 shrink-0">
+            🎬
+          </div>
+          <div>
+            <h1 id="ui-brand-name" class="text-xl font-extrabold tracking-tight text-white">КіноНаВечір</h1>
+            <p id="ui-brand-sub" class="text-xs sm:text-sm text-slate-400">Фільми 🎥 · Серіали 📺 · Мультфільми 🎨 · Аніме 🌸 · Дорами 🏮</p>
+          </div>
+        </div>
+
+        <!-- Перемикач мов (UK + 15 мов ЄС) -->
+        <div class="flex items-center gap-2 soft-panel rounded-xl px-3 py-1.5">
+          <label for="lang-switcher" id="ui-lang-label" class="text-xs font-bold text-slate-400">🌐 Мова</label>
+          <select id="lang-switcher" class="bg-[#0e121d] text-white border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="uk" selected>🇺🇦 UK</option>
+            <option value="pl">🇵🇱 PL</option>
+            <option value="de">🇩🇪 DE</option>
+            <option value="fr">🇫🇷 FR</option>
+            <option value="cs">🇨🇿 CS</option>
+            <option value="sk">🇸🇰 SK</option>
+            <option value="lt">🇱🇹 LT</option>
+            <option value="lv">🇱🇻 LV</option>
+            <option value="et">🇪🇪 ET</option>
+            <option value="ro">🇷🇴 RO</option>
+            <option value="it">🇮🇹 IT</option>
+            <option value="es">🇪🇸 ES</option>
+            <option value="sv">🇸🇪 SV</option>
+            <option value="fi">🇫🇮 FI</option>
+            <option value="da">🇩🇰 DA</option>
+            <option value="nl">🇳🇱 NL</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Навігація -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" id="nav-quiz" class="px-3 py-3 rounded-xl font-bold text-sm bg-rose-500 text-white shadow-md shadow-rose-500/25 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🎯</span><span id="lbl-nav-quiz">Підбір за тестом</span>
+        </button>
+        <button type="button" id="nav-search" class="px-3 py-3 rounded-xl font-bold text-sm soft-panel text-slate-200 hover:border-slate-500 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🔎</span><span id="lbl-nav-search">Пошук і рекомендації</span>
+        </button>
+        <button type="button" id="nav-room" class="col-span-2 sm:col-span-1 px-3 py-3 rounded-xl font-bold text-sm bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+          <span id="room-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="lbl-nav-room">💑 Кімната пари</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-main">
+      <!-- ЕКРАН 1: ІНТЕРАКТИВНИЙ ТЕСТ-ПІДБІР -->
+      <section id="view-quiz" class="space-y-4">
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span id="quiz-step-badge" class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 font-bold">Питання 1 із 6</span>
+            <span id="quiz-progress-pct" class="font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-[#0d1019] rounded-full overflow-hidden mb-5">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <h2 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-white mb-4 leading-snug"></h2>
+          <div id="quiz-options" class="space-y-2.5"></div>
+
+          <div class="flex items-center justify-between gap-2 mt-5 pt-4 border-t border-slate-800">
+            <button type="button" id="btn-prev-q" class="px-4 py-2.5 rounded-xl soft-panel text-sm font-semibold text-slate-300 disabled:opacity-40">← Назад</button>
+            <button type="button" id="btn-reset-q" class="px-3 py-2.5 rounded-xl soft-panel text-xs font-semibold text-slate-400 hover:text-white">🔄 Спочатку</button>
+            <button type="button" id="btn-to-results" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-sm font-bold">✨ Показати добірку</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЕКРАН 2: РЕЗУЛЬТАТИ ПІДБОРУ ТА ЖИВИЙ ПОШУК ПО ЗОВНІШНІХ ДЖЕРЕЛАХ -->
+      <section id="view-search" class="hidden space-y-4">
+        <!-- Пошук по API (iTunes Search movie & tvShow) -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-lg font-extrabold text-white">🔎 Живий пошук фільмів, серіалів, аніме та дорам</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-semibold">API: iTunes Search + UAFIX / JustWatch / TMDb / Google</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mb-3">
+            Введи будь-яку назву (українською або англійською) — додаток підтягне варіанти із зовнішнього пошукового API та сформує прямі посилання під кожною карткою.
+          </p>
+
+          <form id="search-form" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Наприклад: Arcane, Frieren, Severance, Dune, Дюна, Атака титанів..."
+              class="flex-1 bg-[#0e121d] border border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+            />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-lg shadow-rose-500/20 transition active:scale-95">
+              Знайти
+            </button>
+          </form>
+
+          <!-- Швидкі теги для пошуку -->
+          <div class="flex flex-wrap gap-1.5 mt-3">
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="Arcane">🎨 Arcane</button>
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="Frieren">🌸 Frieren</button>
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="Severance">🕵️ Severance</button>
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="Dune">🚀 Dune</button>
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="The Glory">🏮 The Glory</button>
+            <button type="button" class="quick-q px-2.5 py-1 rounded-lg soft-panel text-xs text-slate-300 hover:border-rose-500" data-q="Ted Lasso">☀️ Ted Lasso</button>
+          </div>
+
+          <div id="search-status" class="text-xs text-slate-400 mt-3"></div>
+          <div id="search-results" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"></div>
+        </div>
+
+        <!-- Рекомендації за результатами тесту + Рулетка -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">✨ Рекомендації під твій настрій (із зовнішнього пошуку)</h2>
+              <p id="rec-subtitle" class="text-xs sm:text-sm text-slate-400">Автоматично підібрані запити за твоїми відповідями у тесті</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btn-refresh-recs" class="px-3.5 py-2.5 rounded-xl soft-panel text-xs sm:text-sm font-bold text-slate-200 hover:border-slate-500">🔄 Оновити</button>
+              <button type="button" id="btn-roulette" class="px-4 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-xs sm:text-sm font-bold shadow-sm">🎲 Обрати за нас</button>
+            </div>
+          </div>
+
+          <!-- Випадковий вибір рулетки -->
+          <div id="roulette-banner" class="hidden rounded-2xl p-4 mb-4 bg-rose-500/15 border border-rose-500/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300 mb-1">🎲 Рулетка вечора обрала:</div>
+            <div id="roulette-content"></div>
+          </div>
+
+          <div id="rec-results" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ЕКРАН 3: КІМНАТА ПАРИ -->
+      <section id="view-room" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">💑 Кімната пари для двох пристроїв</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Створіть спільний код кімнати або підключіться до партнера, щоб синхронізувати вибір вечора</p>
+            </div>
+            <button type="button" id="btn-room-back" class="px-3.5 py-2 rounded-xl soft-panel text-xs sm:text-sm font-semibold text-slate-300">← До тесту</button>
+          </div>
+
+          <div id="room-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Футер із безкоштовною підтримкою -->
+    <footer class="text-center text-xs text-slate-400 mt-6 space-y-2">
+      <div>🎬 КіноНаВечір • Для одного або удвох • Живий пошук та прямі посилання</div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" id="btn-donate" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold hover:bg-amber-500/25">
+          ☕ Підтримати проєкт безкоштовно
+        </button>
+        <button type="button" id="btn-copy-app-link" class="px-3.5 py-1.5 rounded-xl soft-panel text-slate-300 font-semibold hover:border-slate-500">
+          📤 Скопіювати посилання на сайт
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модальне вікно підтримки -->
+  <div id="modal-donate" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">☕ Підтримка «КіноНаВечір»</h3>
+        <button type="button" id="close-donate" class="px-3 py-1.5 rounded-xl soft-panel text-xs font-bold text-slate-300">✕</button>
+      </div>
+      <p class="text-sm text-slate-300">
+        Сервіс повністю безкоштовний. Якщо він допоміг обрати кіно на вечір, ви можете підтримати проєкт або просто поділитися ним із друзями:
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a href="https://send.monobank.ua/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-bold">🏦 Monobank Банка</a>
+        <a href="https://www.buymeacoffee.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/40 text-xs font-bold">☕ Buy Me a Coffee</a>
+        <a href="https://ko-fi.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl soft-panel text-slate-200 text-xs font-bold">🎁 Ko-fi</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Сповіщення (Toast) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1e2538] text-white border border-slate-600 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-2xl z-50 hidden"></div>
+
+  <script>
+    (function () {
+      /* ================= МОВИ (UK + 15 МОВ ЄС) ================= */
+      var LANGS = {
+        uk: { brand: "КіноНаВечір", sub: "Фільми 🎥 · Серіали 📺 · Мультфільми 🎨 · Аніме 🌸 · Дорами 🏮", lang: "🌐 Мова", quiz: "Підбір за тестом", search: "Пошук і рекомендації", room: "💑 Кімната пари" },
+        pl: { brand: "KinoNaWieczór", sub: "Filmy 🎥 · Seriale 📺 · Animacje 🎨 · Anime 🌸 · Dramy 🏮", lang: "🌐 Język", quiz: "Test wyboru", search: "Szukaj i polecane", room: "💑 Pokój pary" },
+        de: { brand: "KinoFürDenAbend", sub: "Filme 🎥 · Serien 📺 · Animation 🎨 · Anime 🌸 · Dramen 🏮", lang: "🌐 Sprache", quiz: "Film-Test", search: "Suche & Tipps", room: "💑 Paar-Zimmer" },
+        fr: { brand: "CinéDuSoir", sub: "Films 🎥 · Séries 📺 · Animation 🎨 · Anime 🌸 · Dramas 🏮", lang: "🌐 Langue", quiz: "Quiz ciné", search: "Recherche", room: "💑 Salon duo" }
+      };
+      ["cs", "sk", "lt", "lv", "et", "ro", "it", "es", "sv", "fi", "da", "nl"].forEach(function (c) {
+        LANGS[c] = {
+          brand: "KinoNaVečir (" + c.toUpperCase() + ")",
+          sub: LANGS.uk.sub,
+          lang: "🌐 " + c.toUpperCase(),
+          quiz: "Quiz (" + c.toUpperCase() + ")",
+          search: "Search (" + c.toUpperCase() + ")",
+          room: "💑 Duo (" + c.toUpperCase() + ")"
+        };
+      });
+
+      function setLang(code) {
+        var pack = LANGS[code] || LANGS.uk;
+        document.documentElement.lang = code;
+        document.getElementById("ui-brand-name").textContent = pack.brand;
+        document.getElementById("ui-brand-sub").textContent = pack.sub;
+        document.getElementById("ui-lang-label").textContent = pack.lang;
+        document.getElementById("lbl-nav-quiz").textContent = pack.quiz;
+        document.getElementById("lbl-nav-search").textContent = pack.search;
+        if (!roomState.code) {
+          document.getElementById("lbl-nav-room").textContent = pack.room;
+        }
+        try { localStorage.setItem("knv_lang", code); } catch (e) {}
+      }
+
+      /* ================= УТИЛІТИ ================= */
+      function esc(str) {
+        return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add("hidden");
+        }, 2800);
+      }
+
+      function copyText(text, msg) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(msg || "📋 Скопійовано!");
+        } catch (e) {
+          showToast("⚠️ Не вдалося скопіювати");
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ================= ТЕСТ-ПІДБІР ЗА НАСТРОЄМ / ФОРМАТОМ / ЖАНРОМ ================= */
+      var QUESTIONS = [
+        {
+          q: "1. Який формат вам зараз хочеться увімкнути?",
+          opts: [
+            { label: "🎥 Повнометражний фільм на один вечір", term: "Inception Interstellar Dune" },
+            { label: "📺 Захопливий серіал на кілька вечорів", term: "Severance True Detective Fargo" },
+            { label: "🎨 Яскравий мультфільм або мультсеріал", term: "Arcane Spider-Verse Soul" },
+            { label: "🌸 Атмосферне аніме або емоційна дорама", term: "Frieren Attack on Titan The Glory" }
+          ]
+        },
+        {
+          q: "2. Який настрій вечора вам найближчий сьогодні?",
+          opts: [
+            { label: "☀️ Легкість, гумор, тепло та затишок", term: "Ted Lasso Paddington Spy x Family" },
+            { label: "🤯 Інтрига, загадки та сюжетні повороти", term: "Dark Knives Out Death Note" },
+            { label: "💖 Романтика, почуття та глибока драма", term: "Past Lives Violet Evergarden Crash Landing on You" },
+            { label: "⚡ Екшн, фантастика, пригоди та драйв", term: "The Mandalorian Cyberpunk Edgerunners Mad Max" }
+          ]
+        },
+        {
+          q: "3. Який світ або сетинґ приваблює найбільше?",
+          opts: [
+            { label: "🚀 Космос, майбутнє та технології", term: "Blade Runner 2049 Silo Arrival" },
+            { label: "🐉 Магія, фентезі та давні легенди", term: "The Witcher House of the Dragon Spirited Away" },
+            { label: "🕵️ Сучасне місто, детективи та психологія", term: "Mindhunter Sherlock Slow Horses" },
+            { label: "🏡 Реальні історії про людей, музику чи бізнес", term: "The Bear Succession Whiplash" }
+          ]
+        },
+        {
+          q: "4. Який темп оповіді комфортний зараз?",
+          opts: [
+            { label: "🔥 Динамічний — щоб чіпляло з перших хвилин", term: "John Wick Money Heist Jujutsu Kaisen" },
+            { label: "☕ Плавний і медитативний — для релаксу", term: "Frieren Lost in Translation Chef" },
+            { label: "🧠 Інтелектуальний — щоб будувати теорії", term: "Severance Steins Gate Tenet" },
+            { label: "🎭 Збалансований — трохи гумору, трохи драми", term: "The Gentlemen Fleabag Extraordinary Attorney Woo" }
+          ]
+        },
+        {
+          q: "5. З ким плануєте дивитися?",
+          opts: [
+            { label: "💑 Удвох із партнером — щоб цікаво було обом", term: "Knives Out About Time Arcane" },
+            { label: "🎧 Наодинці під пледом із чаєм", term: "Her Studio Ghibli Mr Robot" },
+            { label: "🍿 Компанією друзів — для емоцій та обговорення", term: "Everything Everywhere All at Once Game Night" },
+            { label: "🌙 Пізно ввечері — щось затишне перед сном", term: "Klaus Midnight Diner Coco" }
+          ]
+        },
+        {
+          q: "6. Який регіон виробництва зараз цікавіший?",
+          opts: [
+            { label: "🇺🇸/🇪🇺 Голлівуд та європейське кіно", term: "Dune Dark The Gentlemen" },
+            { label: "🇯🇵 Японське аніме та кінематограф", term: "Your Name Attack on Titan Shoplifters" },
+            { label: "🇰🇷 Південна Корея (дорами та трилери)", term: "Parasite The Glory Goblin" },
+            { label: "🌍 Не має значення — головне високий рейтинг", term: "Breaking Bad Arcane Spirited Away" }
+          ]
+        }
+      ];
+
+      var quizState = {
+        idx: 0,
+        answers: {}
+      };
+
+      function renderQuiz() {
+        var total = QUESTIONS.length;
+        var qObj = QUESTIONS[quizState.idx];
+        var answeredCount = Object.keys(quizState.answers).length;
+        var pct = Math.round((answeredCount / total) * 100);
+
+        document.getElementById("quiz-step-badge").textContent = "Питання " + (quizState.idx + 1) + " із " + total;
+        document.getElementById("quiz-progress-pct").textContent = pct + "%";
+        document.getElementById("quiz-progress-bar").style.width = pct + "%";
+        document.getElementById("quiz-question").textContent = qObj.q;
+
+        var letters = ["А", "Б", "В", "Г"];
+        var optsHtml = "";
+        qObj.opts.forEach(function (opt, i) {
+          var isSel = quizState.answers[quizState.idx] === i;
+          optsHtml +=
+            '<button type="button" class="opt-card w-full text-left p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 ' + (isSel ? "selected" : "") + '" data-opt="' + i + '">' +
+            '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ' + (isSel ? "bg-rose-500 text-white" : "bg-[#0f131f] text-slate-300 border border-slate-700") + '">' +
+            letters[i] +
+            "</span>" +
+            '<span class="text-sm sm:text-base font-medium text-slate-100">' + esc(opt.label) + "</span>" +
+            "</button>";
+        });
+
+        var container = document.getElementById("quiz-options");
+        container.innerHTML = optsHtml;
+        container.querySelectorAll("button[data-opt]").forEach(function (btn) {
+          btn.onclick = function () {
+            var optIdx = parseInt(this.getAttribute("data-opt"), 10);
+            quizState.answers[quizState.idx] = optIdx;
+            if (quizState.idx < total - 1) {
+              quizState.idx++;
+              renderQuiz();
+            } else {
+              renderQuiz();
+              switchView("search");
+              loadRecommendationsFromQuiz();
+            }
+          };
+        });
+
+        document.getElementById("btn-prev-q").disabled = quizState.idx === 0;
+      }
+
+      /* ================= ЗОВНІШНІЙ ПОШУКОВИЙ API (iTunes Search: movie & tvShow) ================= */
+      var apiCache = {};
+      var currentRecItems = [];
+
+      function searchExternalApi(query, limitPerType) {
+        var q = String(query || "").trim();
+        if (!q) return Promise.resolve([]);
+        var key = q.toLowerCase() + "_" + (limitPerType || 6);
+        if (apiCache[key]) return Promise.resolve(apiCache[key]);
+
+        var lim = limitPerType || 6;
+        var movieUrl = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=movie&limit=" + lim;
+        var tvUrl = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=tvShow&limit=" + lim;
+
+        return Promise.all([
+          fetch(movieUrl).then(function (r) { return r.ok ? r.json() : { results: [] }; }).catch(function () { return { results: [] }; }),
+          fetch(tvUrl).then(function (r) { return r.ok ? r.json() : { results: [] }; }).catch(function () { return { results: [] }; })
+        ]).then(function (resPair) {
+          var seen = {};
+          var merged = [];
+
+          (resPair[0].results || []).forEach(function (item) {
+            var title = item.trackName || item.collectionName;
+            if (!title) return;
+            var norm = title.toLowerCase();
+            if (seen[norm]) return;
+            seen[norm] = true;
+            merged.push({
+              title: title,
+              type: "🎥 Фільм",
+              genre: item.primaryGenreName || "Кіно",
+              year: (item.releaseDate || "").slice(0, 4),
+              artwork: (item.artworkUrl100 || "").replace("100x100", "200x200"),
+              desc: item.shortDescription || item.longDescription || ""
+            });
+          });
+
+          (resPair[1].results || []).forEach(function (item) {
+            var title = item.collectionName || item.trackName;
+            if (!title) return;
+            var norm = title.toLowerCase();
+            if (seen[norm]) return;
+            seen[norm] = true;
+            merged.push({
+              title: title,
+              type: "📺 Серіал / Анімація",
+              genre: item.primaryGenreName || "Серіал",
+              year: (item.releaseDate || "").slice(0, 4),
+              artwork: (item.artworkUrl100 || "").replace("100x100", "200x200"),
+              desc: item.longDescription || item.shortDescription || ""
+            });
+          });
+
+          apiCache[key] = merged;
+          return merged;
+        });
+      }
+
+      /* ================= ГЕНЕРАЦІЯ КАРТКИ З ПРЯМИМИ ПОСИЛАННЯМИ НА ПЕРЕГЛЯД ================= */
+      function buildWatchLinks(title) {
+        var clean = String(title || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || title;
+        var encoded = encodeURIComponent(clean);
+        var uafix = "https://uafix.net/index.php?do=search&subaction=search&story=" + encoded;
+        var justwatch = "https://www.justwatch.com/ua/search?q=" + encoded;
+        var tmdb = "https://www.themoviedb.org/search?query=" + encoded;
+        var google = "https://www.google.com/search?q=" + encodeURIComponent(clean + " дивитись онлайн");
+
+        return (
+          '<div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-800">' +
+          '<a href="' + uafix + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 text-xs font-bold transition">⚡ UAFIX</a>' +
+          '<a href="' + justwatch + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 text-xs font-bold transition">🎬 JustWatch</a>' +
+          '<a href="' + tmdb + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/25 text-xs font-bold transition">🎞️ TMDb</a>' +
+          '<a href="' + google + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#0e121d] text-slate-300 border border-slate-700 hover:border-slate-500 text-xs font-semibold transition">🔎 Пошук онлайн</a>' +
+          "</div>"
+        );
+      }
+
+      function renderMediaCard(item) {
+        var shortDesc = item.desc ? item.desc.slice(0, 110) + (item.desc.length > 110 ? "…" : "") : "";
+        var posterHtml = item.artwork
+          ? '<img src="' + esc(item.artwork) + '" alt="' + esc(item.title) + '" class="w-14 h-20 object-cover rounded-xl border border-slate-700 shrink-0" loading="lazy" onerror="this.style.display=\'none\'" />'
+          : "";
+
+        return (
+          '<article class="soft-panel rounded-2xl p-4 flex flex-col justify-between gap-3">' +
+          '<div class="flex gap-3">' +
+          posterHtml +
+          '<div class="min-w-0 flex-1">' +
+          '<div class="flex flex-wrap items-center gap-1.5 mb-1">' +
+          '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300">' + esc(item.type) + "</span>" +
+          '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0e121d] text-slate-300 border border-slate-700">' + esc(item.genre) + (item.year ? " • " + esc(item.year) : "") + "</span>" +
+          "</div>" +
+          '<h3 class="text-base font-extrabold text-white leading-snug">' + esc(item.title) + "</h3>" +
+          (shortDesc ? '<p class="text-xs text-slate-400 mt-1 line-clamp-2">' + esc(shortDesc) + "</p>" : "") +
+          "</div>" +
+          "</div>" +
+          buildWatchLinks(item.title) +
+          "</article>"
+        );
+      }
+
+      /* ================= ПОШУК ЗА ВВЕДЕНИМ ЗАПИТОМ ================= */
+      var searchTimer = null;
+      function executeUserSearch(rawQuery) {
+        var q = String(rawQuery || "").trim();
+        var statusEl = document.getElementById("search-status");
+        var resEl = document.getElementById("search-results");
+
+        if (!q) {
+          statusEl.textContent = "";
+          resEl.innerHTML = "";
+          return;
+        }
+
+        statusEl.textContent = "⏳ Шукаємо «" + q + "» у відкритих джерелах...";
+        searchExternalApi(q, 6).then(function (items) {
+          if (!items.length) {
+            statusEl.textContent = "За запитом «" + q + "» у API збігів не знайдено — відкрий прямий пошук за кнопками нижче:";
+            resEl.innerHTML = renderMediaCard({
+              title: q,
+              type: "🔎 Прямий запит",
+              genre: "Зовнішній пошук",
+              year: "",
+              artwork: "",
+              desc: "Натисни на UAFIX, JustWatch, TMDb або Пошук онлайн, щоб знайти цей тайтл."
+            });
+            return;
+          }
+          statusEl.textContent = "Знайдено результатів: " + items.length + " за запитом «" + q + "»";
+          resEl.innerHTML = items.slice(0, 8).map(renderMediaCard).join("");
+        });
+      }
+
+      /* ================= РЕКОМЕНДАЦІЇ ЗА ТЕСТОМ + РУЛЕТКА ================= */
+      function getSelectedTermsFromQuiz() {
+        var terms = [];
+        Object.keys(quizState.answers).forEach(function (qIdx) {
+          var qObj = QUESTIONS[parseInt(qIdx, 10)];
+          var optIdx = quizState.answers[qIdx];
+          if (qObj && qObj.opts[optIdx]) {
+            var parts = qObj.opts[optIdx].term.split(/\s{2,}|(?=[A-Z][a-z]+ [A-Z])/);
+            terms.push(qObj.opts[optIdx].term);
+          }
+        });
+        if (!terms.length) {
+          return ["Arcane", "Frieren", "Severance", "Dune"];
+        }
+        var keywords = [];
+        terms.forEach(function (t) {
+          t.split(" ").forEach(function (w) {
+            if (w.length > 3) keywords.push(w);
+          });
+        });
+        // Беремо 4 різноманітні пошукові запити з відповідей користувача
+        var chosen = [];
+        var step = Math.max(1, Math.floor(keywords.length / 4));
+        for (var i = 0; i < keywords.length && chosen.length < 4; i += step) {
+          if (chosen.indexOf(keywords[i]) === -1) chosen.push(keywords[i]);
+        }
+        return chosen.length ? chosen : ["Arcane", "Frieren", "Severance", "Dune"];
+      }
+
+      function loadRecommendationsFromQuiz() {
+        var recEl = document.getElementById("rec-results");
+        var subEl = document.getElementById("rec-subtitle");
+        var queries = getSelectedTermsFromQuiz();
+
+        subEl.textContent = "Запити за твоїми відповідями: " + queries.join(", ");
+        recEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-4">⏳ Підбираємо рекомендації через зовнішній пошуковий API...</div>';
+
+        Promise.all(queries.map(function (q) { return searchExternalApi(q, 2); })).then(function (groups) {
+          var seen = {};
+          var list = [];
+          groups.forEach(function (grp) {
+            grp.forEach(function (it) {
+              var k = it.title.toLowerCase();
+              if (!seen[k]) {
+                seen[k] = true;
+                list.push(it);
+              }
+            });
+          });
+
+          if (!list.length) {
+            list = queries.map(function (q) {
+              return { title: q, type: "✨ Рекомендація", genre: "Пошук", year: "", artwork: "", desc: "" };
+            });
+          }
+
+          currentRecItems = list.slice(0, 8);
+          recEl.innerHTML = currentRecItems.map(renderMediaCard).join("");
+        });
+      }
+
+      /* ================= КІМНАТА ПАРИ ================= */
+      var roomState = {
+        code: "",
+        partnerCode: ""
+      };
+
+      function renderRoom() {
+        var body = document.getElementById("room-body");
+        var dot = document.getElementById("room-dot");
+        var navLbl = document.getElementById("lbl-nav-room");
+
+        if (!roomState.code) {
+          dot.className = "w-2 h-2 rounded-full bg-amber-400";
+          navLbl.textContent = "💑 Кімната пари";
+          body.innerHTML =
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div class="soft-panel rounded-2xl p-4 space-y-3">' +
+            '<div class="font-bold text-white text-sm">1️⃣ Створити нову кімнату</div>' +
+            '<p class="text-xs text-slate-400">Згенеруй код кімнати та надішли його партнеру, щоб обирати разом.</p>' +
+            '<button type="button" id="btn-create-room" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">✨ Створити код кімнати</button>' +
+            "</div>" +
+            '<div class="soft-panel rounded-2xl p-4 space-y-3">' +
+            '<div class="font-bold text-white text-sm">2️⃣ Ввести код партнера</div>' +
+            '<p class="text-xs text-slate-400">Якщо партнер уже створив кімнату, введи 6-значний код нижче:</p>' +
+            '<div class="flex gap-2">' +
+            '<input id="inp-room-code" type="text" maxlength="6" placeholder="Напр. K7M9P2" class="flex-1 bg-[#0e121d] border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase text-white focus:outline-none focus:border-amber-400" />' +
+            '<button type="button" id="btn-join-room" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-sm">Увійти</button>' +
+            "</div>" +
+            "</div>" +
+            "</div>";
+
+          document.getElementById("btn-create-room").onclick = function () {
+            var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            var code = "";
+            for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+            roomState.code = code;
+            renderRoom();
+            showToast("💑 Кімнату " + code + " створено!");
+          };
+
+          document.getElementById("btn-join-room").onclick = function () {
+            var val = (document.getElementById("inp-room-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+            if (val.length < 4) {
+              showToast("⚠️ Введи коректний код кімнати");
+              return;
+            }
+            roomState.code = val;
+            renderRoom();
+            showToast("✅ Ви приєдналися до кімнати " + val);
+          };
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          navLbl.textContent = "💑 " + roomState.code;
+          body.innerHTML =
+            '<div class="soft-panel rounded-2xl p-4 border-emerald-500/40 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div>' +
+            '<div class="text-xs text-slate-400">Активний код вашої кімнати:</div>' +
+            '<div class="text-2xl font-black tracking-widest text-emerald-400">' + esc(roomState.code) + "</div>" +
+            "</div>" +
+            '<div class="flex gap-2">' +
+            '<button type="button" id="btn-copy-room" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-bold">📋 Скопіювати запрошення</button>' +
+            '<button type="button" id="btn-leave-room" class="px-3 py-2 rounded-xl bg-[#0e121d] text-slate-300 border border-slate-700 text-xs font-semibold">Вийти</button>' +
+            "</div>" +
+            "</div>" +
+            '<p class="text-xs text-slate-300">Перейдіть у вкладку «Пошук і рекомендації» та натисніть <strong>🎲 Обрати за нас</strong>, щоб випадково визначити фільм чи серіал на вечір.</p>' +
+            "</div>";
+
+          document.getElementById("btn-copy-room").onclick = function () {
+            copyText("🎬 Привіт! Заходь у «КіноНаВечір» — код нашої кімнати: " + roomState.code, "📋 Код кімнати скопійовано!");
+          };
+          document.getElementById("btn-leave-room").onclick = function () {
+            roomState.code = "";
+            renderRoom();
+          };
+        }
+      }
+
+      /* ================= ПЕРЕМИКАННЯ ЕКРАНІВ ================= */
+      function switchView(viewName) {
+        document.getElementById("view-quiz").classList.toggle("hidden", viewName !== "quiz");
+        document.getElementById("view-search").classList.toggle("hidden", viewName !== "search");
+        document.getElementById("view-room").classList.toggle("hidden", viewName !== "room");
+
+        var qBtn = document.getElementById("nav-quiz");
+        var sBtn = document.getElementById("nav-search");
+        if (viewName === "quiz") {
+          qBtn.className = "px-3 py-3 rounded-xl font-bold text-sm bg-rose-500 text-white shadow-md shadow-rose-500/25 flex items-center justify-center gap-1.5 transition active:scale-95";
+          sBtn.className = "px-3 py-3 rounded-xl font-bold text-sm soft-panel text-slate-200 hover:border-slate-500 flex items-center justify-center gap-1.5 transition active:scale-95";
+        } else if (viewName === "search") {
+          sBtn.className = "px-3 py-3 rounded-xl font-bold text-sm bg-rose-500 text-white shadow-md shadow-rose-500/25 flex items-center justify-center gap-1.5 transition active:scale-95";
+          qBtn.className = "px-3 py-3 rounded-xl font-bold text-sm soft-panel text-slate-200 hover:border-slate-500 flex items-center justify-center gap-1.5 transition active:scale-95";
+        }
+      }
+
+      /* ================= ПОДІЇ ІНТЕРФЕЙСУ ================= */
+      document.getElementById("nav-quiz").onclick = function () { switchView("quiz"); };
+      document.getElementById("nav-search").onclick = function () {
+        switchView("search");
+        if (!currentRecItems.length) loadRecommendationsFromQuiz();
+      };
+      document.getElementById("nav-room").onclick = function () {
+        switchView("room");
+        renderRoom();
+      };
+      document.getElementById("btn-room-back").onclick = function () { switchView("quiz"); };
+
+      document.getElementById("btn-prev-q").onclick = function () {
+        if (quizState.idx > 0) {
+          quizState.idx--;
+          renderQuiz();
+        }
+      };
+      document.getElementById("btn-reset-q").onclick = function () {
+        quizState.idx = 0;
+        quizState.answers = {};
+        renderQuiz();
+        showToast("🔄 Тест розпочато спочатку");
+      };
+      document.getElementById("btn-to-results").onclick = function () {
+        switchView("search");
+        loadRecommendationsFromQuiz();
+      };
+
+      document.getElementById("search-form").onsubmit = function (e) {
+        e.preventDefault();
+        executeUserSearch(document.getElementById("search-input").value);
+      };
+
+      document.getElementById("search-input").oninput = function () {
+        var val = this.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          executeUserSearch(val);
+        }, 380);
+      };
+
+      document.querySelectorAll(".quick-q").forEach(function (btn) {
+        btn.onclick = function () {
+          var q = this.getAttribute("data-q");
+          document.getElementById("search-input").value = q;
+          executeUserSearch(q);
+        };
+      });
+
+      document.getElementById("btn-refresh-recs").onclick = loadRecommendationsFromQuiz;
+
+      document.getElementById("btn-roulette").onclick = function () {
+        if (!currentRecItems.length) {
+          showToast("⏳ Спочатку завантажуємо список...");
+          return;
+        }
+        var pick = currentRecItems[Math.floor(Math.random() * currentRecItems.length)];
+        var banner = document.getElementById("roulette-banner");
+        var content = document.getElementById("roulette-content");
+        banner.classList.remove("hidden");
+        content.innerHTML =
+          '<div class="text-lg font-extrabold text-white mb-2">' + esc(pick.title) + ' <span class="text-xs font-normal text-slate-300">(' + esc(pick.type) + ")</span></div>" +
+          buildWatchLinks(pick.title);
+        showToast("🎲 Рулетка обрала: " + pick.title);
+      };
+
+      document.getElementById("lang-switcher").onchange = function () {
+        setLang(this.value);
+        showToast("🌐 Мову змінено: " + this.value.toUpperCase());
+      };
+
+      document.getElementById("btn-donate").onclick = function () {
+        var m = document.getElementById("modal-donate");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      };
+      document.getElementById("close-donate").onclick = function () {
+        var m = document.getElementById("modal-donate");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      };
+      document.getElementById("modal-donate").onclick = function (e) {
+        if (e.target === this) {
+          this.classList.add("hidden");
+          this.classList.remove("flex");
+        }
+      };
+
+      document.getElementById("btn-copy-app-link").onclick = function () {
+        copyText("https://kino-na-vechir.netlify.app/", "📋 Посилання скопійовано!");
+      };
+
+      /* ================= СТАРТ ================= */
+      try {
+        var savedLang = localStorage.getItem("knv_lang");
+        if (savedLang && LANGS[savedLang]) {
+          document.getElementById("lang-switcher").value = savedLang;
+          setLang(savedLang);
+        }
+      } catch (e) {}
+
+      renderQuiz();
+      renderRoom();
+    })();
+  </script>
+</body>
+</html>
